@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Child {
+  id        String       @id @default(cuid())
+  name      String
+  photoUrl  String?
+  isActive  Boolean      @default(true)
+  events    DailyEvent[]
+  createdAt DateTime     @default(now())
+}
+
+model DailyEvent {
+  id        String    @id @default(cuid())
+  childId   String
+  child     Child     @relation(fields: [childId], references: [id])
+  eventType EventType
+  eventTime DateTime  @default(now())
+  metadata  Json?
+  note      String?
+  loggedBy  String
+  createdAt DateTime  @default(now())
+
+  @@index([childId, eventTime])
+}
+
+enum EventType {
+  MEAL_BREAKFAST
+  MEAL_LUNCH
+  MEAL_SNACK
+  NAP_START
+  NAP_END
+  POTTY
+  MOOD
+  NOTE
+}
