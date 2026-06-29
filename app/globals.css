@@ -2,10 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
+* {
+  font-family: 'Cairo', 'Tajawal', sans-serif;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  background: #f8fafc;
-  color: #0f172a;
-  font-family: Arial, Helvetica, sans-serif;
+  background: linear-gradient(135deg, #f0f9ff 0%, #f3e8ff 100%);
+  color: #1e293b;
+  font-family: 'Cairo', 'Tajawal', sans-serif;
+  letter-spacing: 0.3px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Tajawal', 'Cairo', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.5px;
 }

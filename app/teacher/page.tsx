@@ -145,20 +145,26 @@ export default function TeacherPage() {
   const selectedChild = children.find((child) => child.id === selectedChildId);
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 md:p-8">
-      <Card className="mx-auto max-w-5xl shadow-xl">
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-2xl">🌸 سجل حضانة</CardTitle>
-          <Link href={`/parent?childId=${selectedChildId || ''}`} className="text-sm font-medium text-slate-700">
-            عرض للوالدين →
-          </Link>
+    <main className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8">
+      <Card className="mx-auto max-w-6xl shadow-2xl border-0">
+        <CardHeader className="bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-t-lg">
+          <div className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle className="text-3xl font-bold">🌸 لوحة تحكم المعلمة</CardTitle>
+              <p className="text-blue-100 mt-1">نظام متقدم لتسجيل أنشطة الأطفال اليومية</p>
+            </div>
+            <Link href={`/parent?childId=${selectedChildId || ''}`} className="bg-white text-purple-600 hover:bg-blue-50 px-4 py-2 rounded-lg font-medium text-sm transition">
+              📱 عرض للوالدين →
+            </Link>
+          </div>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="flex items-center gap-3">
-            <span className="font-medium">اختار الطفل:</span>
+        <CardContent className="space-y-6 p-6">
+          {/* Child Selector */}
+          <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-4 rounded-lg border border-blue-200">
+            <label className="block text-sm font-semibold text-slate-700 mb-3">اختر الطفل 👧👦</label>
             <Select value={selectedChildId} onValueChange={setSelectedChildId}>
-              <SelectTrigger className="w-48">
-                <SelectValue placeholder="اختار طفل" />
+              <SelectTrigger className="w-full md:w-64 border-2 border-blue-300 hover:border-blue-400">
+                <SelectValue placeholder="اختر طفل للبدء" />
               </SelectTrigger>
               <SelectContent>
                 {children.map((child) => (
@@ -170,34 +176,53 @@ export default function TeacherPage() {
             </Select>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {eventOptions.map((option) => (
-              <Button key={option.key} size="lg" className={btnClasses} onClick={() => handleEventClick(option.key)}>
-                {option.emoji} {option.label}
-              </Button>
-            ))}
-          </div>
-
-          <div className="rounded-xl border bg-slate-50 p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-semibold">سجل اليوم لـ {selectedChild?.name ?? 'الطفل'} ({events.length} حدث)</h2>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {events.map((event) => (
-                <div key={event.id} className="rounded-full bg-white px-3 py-2 text-sm shadow-sm">
-                  {event.eventType === 'MEAL_BREAKFAST' && '🍳'}
-                  {event.eventType === 'MEAL_LUNCH' && '🍱'}
-                  {event.eventType === 'MEAL_SNACK' && '🍎'}
-                  {event.eventType === 'NAP_START' && '😴'}
-                  {event.eventType === 'NAP_END' && '⏰'}
-                  {event.eventType === 'POTTY' && '🚽'}
-                  {event.eventType === 'MOOD' && '😊'}
-                  {event.eventType === 'NOTE' && '📝'}
-                  {' '}
-                  {new Date(event.eventTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                </div>
+          {/* Events Grid */}
+          <div>
+            <h2 className="text-lg font-bold text-slate-800 mb-3">أحداث اليوم الرئيسية 📋</h2>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-4">
+              {eventOptions.map((option) => (
+                <Button 
+                  key={option.key} 
+                  className="h-24 flex flex-col items-center justify-center gap-1 bg-gradient-to-br from-slate-50 to-slate-100 border-2 border-slate-300 text-slate-700 hover:from-blue-100 hover:to-purple-100 hover:border-purple-400 hover:text-slate-900 transition-all shadow-sm font-semibold"
+                  onClick={() => handleEventClick(option.key)}
+                >
+                  <span className="text-3xl">{option.emoji}</span>
+                  <span className="text-xs">{option.label}</span>
+                </Button>
               ))}
             </div>
+          </div>
+
+          {/* Events Log */}
+          <div className="rounded-lg border-2 border-slate-200 bg-white p-6 shadow-lg">
+            <div className="mb-4">
+              <h3 className="text-lg font-bold text-slate-800">📝 سجل اليوم</h3>
+              <p className="text-sm text-slate-600">
+                {selectedChild?.name || 'الطفل'} • {events.length} حدث مسجل
+              </p>
+            </div>
+            {events.length === 0 ? (
+              <div className="text-center py-8">
+                <p className="text-slate-500">لم يتم تسجيل أي أحداث حتى الآن</p>
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {events.map((event) => (
+                  <div key={event.id} className="rounded-full bg-gradient-to-r from-blue-100 to-purple-100 border border-purple-300 px-4 py-2 text-sm font-medium text-slate-700 shadow-sm">
+                    {event.eventType === 'MEAL_BREAKFAST' && '🍳'}
+                    {event.eventType === 'MEAL_LUNCH' && '🍱'}
+                    {event.eventType === 'MEAL_SNACK' && '🍎'}
+                    {event.eventType === 'NAP_START' && '😴'}
+                    {event.eventType === 'NAP_END' && '⏰'}
+                    {event.eventType === 'POTTY' && '🚽'}
+                    {event.eventType === 'MOOD' && '😊'}
+                    {event.eventType === 'NOTE' && '📝'}
+                    {' '}
+                    <span className="font-semibold">{new Date(event.eventTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
