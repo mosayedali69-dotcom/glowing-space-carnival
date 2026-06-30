@@ -7,11 +7,54 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model User {
+  id        String   @id @default(cuid())
+  role      UserRole
+  pin       String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  // Relations
+  teacher   Teacher?
+  parent    Parent?
+}
+
+enum UserRole {
+  TEACHER
+  PARENT
+  ADMIN
+}
+
+model Teacher {
+  id        String       @id @default(cuid())
+  name      String
+  userId    String       @unique
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isActive  Boolean      @default(true)
+  events    DailyEvent[]
+  createdAt DateTime     @default(now())
+}
+
+model Parent {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?
+  phone     String?
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  children  Child[]
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
 model Child {
   id        String       @id @default(cuid())
   name      String
   photoUrl  String?
+  class     String?
+  dob       DateTime?
   isActive  Boolean      @default(true)
+  parents   Parent[]
   events    DailyEvent[]
   createdAt DateTime     @default(now())
 }
@@ -19,15 +62,28 @@ model Child {
 model DailyEvent {
   id        String    @id @default(cuid())
   childId   String
-  child     Child     @relation(fields: [childId], references: [id])
+  child     Child     @relation(fields: [childId], references: [id], onDelete: Cascade)
   eventType EventType
   eventTime DateTime  @default(now())
   metadata  Json?
   note      String?
-  loggedBy  String
+  teacherId String?
+  teacher   Teacher?  @relation(fields: [teacherId], references: [id])
   createdAt DateTime  @default(now())
 
   @@index([childId, eventTime])
+  @@index([teacherId])
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  childId   String
+  date      DateTime
+  eventCount Int
+  summary   String?
+  createdAt DateTime @default(now())
+
+  @@index([childId, date])
 }
 
 enum EventType {
